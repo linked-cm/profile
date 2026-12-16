@@ -3,11 +3,14 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
 
 profile:
     a owl:Ontology ;
     dcterms:description "Reusable Linked profile shapes, profile-picture UI, and server contracts."@en ;
-    dcterms:title "Linked profile"@en .
+    dcterms:title "Linked profile"@en ;
+    vann:preferredNamespacePrefix "profile" ;
+    vann:preferredNamespaceUri "https://linked.cm/ont/profile/" .
 
 profile:ProfilePicture
     a owl:Class ;
