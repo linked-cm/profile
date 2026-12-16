@@ -1,5 +1,11 @@
 # @linked.cm/profile
 
+## 2.0.0
+
+### Major Changes
+
+- [#16](https://github.com/linked-cm/profile/pull/16) [`657fd3d`](https://github.com/linked-cm/profile/commit/657fd3d72f26ab586f8894eed294ae2b4ad20229) Thanks [@abdipramana](https://github.com/abdipramana)! - Depend on the current @_linked majors and register the profile ontology from `ontologies/index`. Term IRIs are unchanged. `ontologies/profile.data` and `linkedOntology` are removed; the package no longer registers a prefix.
+
 ## 1.0.0
 
 ### Major Changes
