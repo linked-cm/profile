@@ -6,10 +6,13 @@ Every term lives in one ontology, `https://linked.cm/ont/profile/` (prefix `prof
 
 ```ts
 import * as profile from '@linked.cm/profile/ontologies/profile';
-import {ns, loadData} from '@linked.cm/profile/ontologies/profile.data';
+import {createNameSpace} from '@_linked/core/utils/NameSpace';
 
 profile.hasProfilePicture; // {id: 'https://linked.cm/ont/profile/hasProfilePicture'}
+const ns = createNameSpace('https://linked.cm/ont/profile/');
 ```
+
+The package registers the ontology from `src/ontologies/index.ts` and does not add a prefix. An app maps `profile` in its own prefix map. The suggested prefix is `profile`.
 
 `Person` is a profile of `schema:Person` (`sharedTargetClass`): people stay `schema:Person` nodes. `UserAccount` is its own class, a subclass of `sioc:UserAccount`. Shape registration uses `@linked.cm/profile`.
 
@@ -23,7 +26,6 @@ profile.hasProfilePicture; // {id: 'https://linked.cm/ont/profile/hasProfilePict
 | `@linked.cm/profile/components/Avatar` | Primary picture for any Person |
 | `@linked.cm/profile/components/ProfilePictureUploader` | Choose, crop, and save one of the six slots |
 | `@linked.cm/profile/ontologies/profile` | The profile ontology's terms, one named export each |
-| `@linked.cm/profile/ontologies/profile.data` | `ns`, `dataFiles`, `loadData`, `_ontologyResource` |
 | `@linked.cm/profile/backend` | `ProfileBackendProvider` and `ProfilePictureProvider` |
 
 A Person has exactly six picture slots: `profilePicture` through `profilePicture6`. Callers cannot pass an arbitrary property name.

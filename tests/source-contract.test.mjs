@@ -7,8 +7,8 @@ const ontology = await readFile(
   new URL('../src/ontologies/profile.ts', import.meta.url),
   'utf8'
 );
-const ontologyData = await readFile(
-  new URL('../src/ontologies/profile.data.ts', import.meta.url),
+const ontologyIndex = await readFile(
+  new URL('../src/ontologies/index.ts', import.meta.url),
   'utf8'
 );
 const packageSource = await readFile(
@@ -43,8 +43,10 @@ const imageUrlModule = await import(
 const {profileImageUrl} = imageUrlModule;
 
 test('mints every term in the one profile ontology, with no legacy namespace', () => {
-  assert.match(ontologyData, /createNameSpace\('https:\/\/linked\.cm\/ont\/profile\/'\)/);
-  assert.doesNotMatch(ontology + ontologyData, /lincd\.org|legacy/);
+  assert.match(ontology, /\{id: 'https:\/\/linked\.cm\/ont\/profile\//);
+  assert.match(ontologyIndex, /registerOntologies\(/);
+  assert.match(ontologyIndex, /suggestedPrefix: 'profile'/);
+  assert.doesNotMatch(ontology + ontologyIndex, /lincd\.org|legacy/);
 });
 
 test('uses the new package identity for Shape registration', () => {
@@ -124,7 +126,7 @@ test('accepts a host upload transport for native FormData compatibility', () => 
   );
 });
 
-test('sends the upload through auth 3 refresh-and-retry, not a bare fetch', () => {
+test('sends the upload through auth refresh-and-retry, not a bare fetch', () => {
   assert.match(
     uploader,
     /import \{\s*withAuthRetry\s*\} from '@_linked\/auth\/utils\/authClient'/
@@ -134,6 +136,6 @@ test('sends the upload through auth 3 refresh-and-retry, not a bare fetch', () =
   assert.doesNotMatch(uploader, /await fetch\(/);
 });
 
-test('keeps the account-removal unsubscribe auth 3 returns', () => {
+test('keeps the account-removal unsubscribe auth returns', () => {
   assert.match(provider, /this\.unsubscribeAccountRemoval = onAccountWillBeRemoved</);
 });
