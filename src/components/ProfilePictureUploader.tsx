@@ -1,5 +1,4 @@
 import { useAuth } from '@_linked/auth/hooks/useAuth';
-import { withAuthRetry } from '@_linked/auth/utils/authClient';
 import { Button } from '@_linked/primitives/components/Button';
 import { Dialog } from '@_linked/primitives/components/Dialog';
 import { Spinner } from '@_linked/primitives/components/Spinner';
@@ -15,6 +14,7 @@ import type {
   SelectedProfileImage,
 } from '../types.js';
 import { profileImageUrl } from './profileImageUrl.js';
+import { sessionFetch } from './sessionFetch.js';
 import styles from './ProfilePictureUploader.module.css';
 
 type CropArea = { x: number; y: number; width: number; height: number };
@@ -62,9 +62,6 @@ export const ProfilePictureUploader = linkedComponent<
     uploadIcon,
     renderAction,
   } = props;
-  const uploadFetch = withAuthRetry((url, init) =>
-    (hostUploadFetch || fetch)(url, init)
-  );
   const auth = useAuth<any>();
   const inputRef = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<ProfilePictureUploadResult>();
@@ -113,23 +110,19 @@ export const ProfilePictureUploader = linkedComponent<
     setZoom(1);
     setCropArea(undefined);
     try {
-      const token = await auth.getAccessToken?.();
       const data = new FormData();
       const filename = imageFilename(image);
       data.append('file', image.file, filename);
       const root = String(process.env.SITE_ROOT || '').replace(/\/$/, '');
-      // Auth 3 keeps the access token in memory and refreshes it every few minutes. After a
+      // Auth keeps the access token in memory and refreshes it every few minutes. After a
       // server-rendered load there is none yet, and the httpOnly cookie authenticates the upload.
-      // withAuthRetry refreshes an expired token first and retries once after a 401, like Server.call.
-      const response = await uploadFetch(
+      const response = await sessionFetch(
+        (url, init) => (hostUploadFetch || fetch)(url, init),
         `${root}/api/profile-picture/upload?property=${encodeURIComponent(
           property
         )}`,
-        {
-          method: 'POST',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          body: data,
-        }
+        { method: 'POST', body: data },
+        async () => auth.getAccessToken?.()
       );
       if (!response.ok)
         throw new Error(
