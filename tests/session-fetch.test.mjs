@@ -29,8 +29,7 @@ const sender = (...statuses) => async (url, init) => {
   sent.push(init.headers.Authorization);
   return new Response(null, {status: statuses.shift()});
 };
-const upload = (send, getToken = async () => undefined) =>
-  sessionFetch(send, '/upload', {method: 'POST', body}, getToken);
+const upload = (send) => sessionFetch(send, '/upload', {method: 'POST', body});
 const refreshTo = (next) => {
   removeHandler = setRefreshHandler(async () => {
     refreshes++;
@@ -95,13 +94,29 @@ test('returns the 401 when the refresh fails', async () => {
   assert.equal(sent.length, 1);
 });
 
-test('does not send when the user changes while the token is read', async () => {
-  const getToken = async () => {
+test('only sends again when another call refreshed meanwhile', async () => {
+  const [current, next] = [token('a'), token('b')];
+  setAccessToken(current);
+  refreshTo(token('c'));
+  const answer = sender(401, 200);
+  const send = async (url, init) => {
+    const response = await answer(url, init);
+    setAccessToken(next);
+    return response;
+  };
+  assert.equal((await upload(send)).status, 200);
+  assert.deepEqual(sent, [`Bearer ${current}`, `Bearer ${next}`]);
+  assert.equal(refreshes, 0);
+});
+
+test('does not send when the user changes during the refresh', async () => {
+  setAccessToken(token('a', -5));
+  removeHandler = setRefreshHandler(async () => {
     bumpSessionGeneration();
     setAccessToken(token('someone-else'));
-    return token('a');
-  };
-  await assert.rejects(upload(sender(200), getToken), /Session changed/);
+    return true;
+  });
+  await assert.rejects(upload(sender(200)), /Your session changed/);
   assert.deepEqual(sent, []);
 });
 

@@ -9,20 +9,17 @@ import {
 type Send = (url: string, init: RequestInit) => Promise<Response>;
 
 /**
- * Sends a request the way `Server.call` does, for requests that cannot go through it (multipart
- * uploads): an expired token is refreshed first, and a 401 is refreshed and sent once more.
+ * Sends a request with auth's token and session rules, for multipart uploads that cannot go
+ * through `Server.call`: an expired token is refreshed first, and a 401 is refreshed and sent
+ * once more. Without a token in memory the httpOnly cookie authenticates the request.
  *
- * The request belongs to the session it was started in. When the user signs out or changes while
- * it is prepared it is not sent (rejects), and a 401 is not sent again: the file must never land
- * in another person's account.
- *
- * @param getToken the caller's token; without one the httpOnly cookie authenticates the request
+ * The request belongs to the session it was started in: when the user signs out or changes
+ * meanwhile it is not sent (rejects), or not sent again (returns the 401).
  */
 export async function sessionFetch(
   send: Send,
   url: string,
-  init: RequestInit,
-  getToken: () => Promise<string | undefined>
+  init: RequestInit
 ): Promise<Response> {
   const generation = getSessionGeneration();
   const sendWith = (token: string | undefined) =>
@@ -31,13 +28,13 @@ export async function sessionFetch(
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
 
-  const ownToken = await getToken();
   const expiresAt = getAccessTokenExpiresAt();
   if (expiresAt !== undefined && Date.now() >= expiresAt)
     await refreshAccessToken();
-  if (!isCurrent(generation)) throw new Error('Session changed');
+  if (!isCurrent(generation))
+    throw new Error('Your session changed. Please try again.');
 
-  const sentToken = getCurrentAccessToken() ?? ownToken;
+  const sentToken = getCurrentAccessToken();
   const response = await sendWith(sentToken);
   if (response.status !== 401 || !isCurrent(generation)) return response;
 

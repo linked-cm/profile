@@ -1,4 +1,3 @@
-import { useAuth } from '@_linked/auth/hooks/useAuth';
 import { Button } from '@_linked/primitives/components/Button';
 import { Dialog } from '@_linked/primitives/components/Dialog';
 import { Spinner } from '@_linked/primitives/components/Spinner';
@@ -62,7 +61,6 @@ export const ProfilePictureUploader = linkedComponent<
     uploadIcon,
     renderAction,
   } = props;
-  const auth = useAuth<any>();
   const inputRef = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<ProfilePictureUploadResult>();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -121,8 +119,7 @@ export const ProfilePictureUploader = linkedComponent<
         `${root}/api/profile-picture/upload?property=${encodeURIComponent(
           property
         )}`,
-        { method: 'POST', body: data },
-        async () => auth.getAccessToken?.()
+        { method: 'POST', body: data }
       );
       if (!response.ok)
         throw new Error(
