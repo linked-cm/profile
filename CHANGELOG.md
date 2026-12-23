@@ -1,5 +1,11 @@
 # @linked.cm/profile
 
+## 2.0.1
+
+### Patch Changes
+
+- [#18](https://github.com/linked-cm/profile/pull/18) [`2203257`](https://github.com/linked-cm/profile/commit/22032571827bd12faedbf133c3d0b165780a2614) Thanks [@abdipramana](https://github.com/abdipramana)! - Fix the build with `@_linked/auth` 4.1.0, which removed `withAuthRetry`. The profile-picture upload still refreshes an expired token and sends once more after a 401, and now stops when the user signs out or changes meanwhile, so a picture is not sent as another user. Requires `@_linked/auth` ^4.1.0.
+
 ## 2.0.0
 
 ### Major Changes
