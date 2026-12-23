@@ -126,13 +126,9 @@ test('accepts a host upload transport for native FormData compatibility', () => 
   );
 });
 
-test('sends the upload through auth refresh-and-retry, not a bare fetch', () => {
-  assert.match(
-    uploader,
-    /import \{\s*withAuthRetry\s*\} from '@_linked\/auth\/utils\/authClient'/
-  );
-  assert.match(uploader, /const uploadFetch = withAuthRetry\(/);
-  assert.match(uploader, /await uploadFetch\(\s*`\$\{root\}\/api\/profile-picture\/upload/);
+test('sends the upload through sessionFetch, not a bare fetch', () => {
+  assert.match(uploader, /await sessionFetch\(/);
+  assert.match(uploader, /`\$\{root\}\/api\/profile-picture\/upload/);
   assert.doesNotMatch(uploader, /await fetch\(/);
 });
 
